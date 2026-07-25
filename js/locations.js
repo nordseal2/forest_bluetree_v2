@@ -167,7 +167,7 @@ export function getLoc1() {
 
   // Декларативное описание действий (без лямбд)
   const actions = [
-    { id: 'touch_tree', label: 'Прикоснуться', cost: 1, req: null, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'touch_tree', label: 'Прикоснуться', cost: 1, req: null, scaleType: 'symbiosis', ecosystem: false, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'symbiosis', amount: 1 },
         { type: 'collectData', actionId: 'touch_tree', amount: 1 },
@@ -176,7 +176,7 @@ export function getLoc1() {
       ],
       discount: false, joint: false, patternResonance: false
     },
-    { id: 'scan_tree', label: 'Сканировать (щуп)', cost: 1, req: { item: 'scanner', charge: 'scannerCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false,
+    { id: 'scan_tree', label: 'Сканировать (щуп)', cost: 1, req: { item: 'scanner', charge: 'scannerCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false, category: 'observe',
       effect: [
         { type: 'useCharge', charge: 'scannerCharge' },
         { type: 'addScale', scale: 'expansion', amount: 1 },
@@ -186,7 +186,7 @@ export function getLoc1() {
       ],
       discount: false, joint: false, patternResonance: false
     },
-    { id: 'cut_tree', label: 'Срубить', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true,
+    { id: 'cut_tree', label: 'Срубить', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'aggression', amount: 2 },
         { type: 'collectData', actionId: 'cut_tree', amount: 3 },
@@ -198,7 +198,7 @@ export function getLoc1() {
       ],
       discount: true, joint: false, patternDissonance: true
     },
-    { id: 'poison_tree', label: 'Отравить', cost: 2, req: { item: 'medkit', consume: true }, scaleType: 'aggression', ecosystem: true,
+    { id: 'poison_tree', label: 'Отравить', cost: 2, req: { item: 'medkit', consume: true, tierMin: 3 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'aggression', amount: 2 },
         { type: 'changeEcosystem', key: 'tree', value: 'poisoned' },
@@ -209,7 +209,7 @@ export function getLoc1() {
       discount: false, joint: false, patternDissonance: false
     },
     
-    { id: 'collect_food1', label: 'Собрать съедобную кору', cost: 1, req: { linkIntact: ['tree_mushrooms', 'river_tree'], resourceLoc: 'loc1' }, scaleType: 'expansion', ecosystem: false,
+    { id: 'collect_food1', label: 'Собрать съедобную кору', cost: 1, req: { linkIntact: ['tree_mushrooms', 'river_tree'], resourceLoc: 'loc1' }, scaleType: 'expansion', ecosystem: false, category: 'collect',
       effect: [
         { type: 'addFood', amount: 1 },
         { type: 'setResourceCollected', loc: 'loc1' },
@@ -258,7 +258,7 @@ export function getLoc1() {
 
   // Совместные действия (пока оставим как есть, чтобы не усложнять)
   const joint = getRelForGroup() >= 3 ? [
-    { id: 'joint_climb', label: '🤝 Подсадить (совм.)', cost: 3, req: null, scaleType: 'expansion', ecosystem: false,
+    { id: 'joint_climb', label: '🤝 Подсадить (совм.)', cost: 3, req: null, scaleType: 'expansion', ecosystem: false, category: 'special',
       effect: [
         { type: 'addLinkHint', linkId: 'tree_mushrooms', text: 'С высоты видно: пульсация синхронизирована с мерцанием в Локации 3. Пчёлы летят к Древу — вы видите всю картину целиком.' },
         { type: 'discoverLink', linkId: 'tree_mushrooms' },
@@ -281,11 +281,7 @@ export function getLoc1() {
   if (!state.links.river_tree.discovered && state.riverState !== 'clean') {
     actions.push({
       id: 'observe_roots_tree',
-      label: 'Осмотреть корни',
-      cost: 1,
-      req: null,
-      scaleType: 'symbiosis',
-      ecosystem: false,
+      id: 'observe_roots_tree', label: 'Осмотреть корни', cost: 0, req: { riverNotClean: true }, scaleType: 'symbiosis', ecosystem: false, category: 'observe',
       effect: [
         { type: 'discoverLink', linkId: 'river_tree' },
         { type: 'log', text: 'Корни Хвоща уходят к руслу. Когда вода мутнеет, дерево страдает.' }
@@ -321,7 +317,7 @@ export function getLoc2() {
 
   // ---------- Действия для intact-состояния ----------
   const intactActions = [
-    { id: 'watch_bees', label: 'Наблюдать за пчёлами', cost: 1, req: null, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'watch_bees', label: 'Наблюдать за пчёлами', cost: 1, req: null, scaleType: 'symbiosis', ecosystem: false, category: 'observe',
       effect: [
         { type: 'addScale', scale: 'symbiosis', amount: 1 },
         { type: 'collectData', actionId: 'watch_bees', amount: 1 },
@@ -330,7 +326,7 @@ export function getLoc2() {
       ],
       discount: false, joint: false, patternResonance: true
     },
-    { id: 'pick_flowers', label: 'Собрать цветы', cost: 1, req: { tierMin: 2 }, scaleType: 'expansion', ecosystem: true,
+    { id: 'pick_flowers', label: 'Собрать цветы', cost: 1, req: { tierMin: 2 }, scaleType: 'expansion', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'expansion', amount: 1 },
         { type: 'collectData', actionId: 'pick_flowers', amount: 1 },
@@ -341,7 +337,7 @@ export function getLoc2() {
       ],
       discount: false, joint: false, patternDissonance: true
     },
-    { id: 'poison_flowers', label: 'Отравить цветы', cost: 2, req: { item: 'medkit', consume: true, tierMin: 3 }, scaleType: 'aggression', ecosystem: true,
+    { id: 'poison_flowers', label: 'Отравить цветы', cost: 2, req: { item: 'medkit', consume: true, tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'aggression', amount: 2 },
         { type: 'breakLink', linkId: 'flowers_bees' },
@@ -351,7 +347,7 @@ export function getLoc2() {
       ],
       discount: false, joint: false, patternDissonance: false
     },
-    { id: 'drone_bees', label: 'Дрон: проследить за пчёлами', cost: 0, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false,
+    { id: 'drone_bees', label: 'Дрон: проследить за пчёлами', cost: 0, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false, category: 'observe',
       effect: [
         { type: 'useCharge', charge: 'droneCharge' },
         { type: 'collectData', actionId: 'drone_bees', amount: 2 },
@@ -365,12 +361,7 @@ export function getLoc2() {
   // Кнопка "Осмотреть воду" в intact-состоянии, если жуки расплодились
   if (!state.links.bugs_river.discovered && !state.links.bird_bugs.intact) {
     intactActions.push({
-      id: 'observe_water_bugs',
-      label: 'Осмотреть воду',
-      cost: 0,
-      req: null,
-      scaleType: 'symbiosis',
-      ecosystem: false,
+      id: 'observe_water_bugs', label: 'Осмотреть воду', cost: 0, req: null, scaleType: 'symbiosis', ecosystem: false, category: 'observe',
       effect: [
         { type: 'discoverLink', linkId: 'bugs_river' },
         { type: 'log', text: 'Жуки, которых раньше сдерживала птица, теперь кишат в воде. Ручей страдает.' }
@@ -379,7 +370,7 @@ export function getLoc2() {
   }
 
   const jointLive = getRelForGroup() >= 3 ? [
-    { id: 'joint_nectar', label: '🤝 Собрать образцы нектара вдвоём (совм.)', cost: 2, req: null, scaleType: 'expansion', ecosystem: false,
+    { id: 'joint_nectar', label: '🤝 Собрать образцы нектара вдвоём (совм.)', cost: 2, req: null, scaleType: 'expansion', ecosystem: false, category: 'special',
       effect: [
         { type: 'addScale', scale: 'expansion', amount: 3 },
         { type: 'addItem', itemId: 'nectar', name: 'Концентрированный нектар', tags: ['ресурс', 'ОД'], count: 1 },
@@ -401,13 +392,13 @@ export function getLoc2() {
     }
     if (!state._flowersRegrow) { state._flowersRegrow = state.cycle + 1; addJournalEntry('Цветы собраны. Они отрастут через цикл.', 'info'); }
     const pickedActions = [
-      { id: 'clear_water', label: 'Очистить', cost: 2, req: { item: 'medkit', consume: true, tierMin: 2 }, scaleType: 'kindness', ecosystem: false,
+      { id: 'clear_water', label: 'Очистить', cost: 2, req: { item: 'medkit', consume: true, tierMin: 2 }, scaleType: 'kindness', ecosystem: false, category: 'interact',
         effect: [
           { type: 'addScale', scale: 'kindness', amount: 1 },
           { type: 'log', text: 'Вода стала чище.' }
         ]
       },
-      { id: 'collect_food2', label: 'Собрать личинок из ручья', cost: 1, req: { linkBroken: 'flowers_bees', resourceLoc: 'loc2' }, scaleType: 'expansion', ecosystem: false,
+      { id: 'collect_food2', label: 'Собрать личинок из ручья', cost: 1, req: { linkBroken: 'flowers_bees', resourceLoc: 'loc2' }, scaleType: 'expansion', ecosystem: false, category: 'collect',
         effect: [
           { type: 'addFood', amount: 1 },
           { type: 'setResourceCollected', loc: 'loc2' },
@@ -439,7 +430,7 @@ export function getLoc2() {
   if (state.ecosystem.flowers === 'poisoned') {
     if (state.riverState === 'clean' || state.riverState === 'muddy') { state.riverState = 'poisoned'; addJournalEntry('Ручей отравлен. Вода покрыта плёнкой.', 'info'); }
     const poisonedActions = [
-      { id: 'restore_river', label: 'Прорыть новое русло', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'kindness', ecosystem: true,
+      { id: 'restore_river', label: 'Прорыть новое русло', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'kindness', ecosystem: true, category: 'interact',
         effect: [
           { type: 'addScale', scale: 'kindness', amount: 2 },
           { type: 'setRiverState', value: 'muddy' },
@@ -494,7 +485,7 @@ export function getLoc3() {
 
   // Декларативные действия (основные)
   const actions = [
-    { id: 'study_mush', label: 'Изучить щупом', cost: 1, req: { item: 'scanner', charge: 'scannerCharge', tierMin: 2 }, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'study_mush', label: 'Изучить щупом', cost: 1, req: { item: 'scanner', charge: 'scannerCharge', tierMin: 2 }, scaleType: 'symbiosis', ecosystem: false, category: 'observe',
       effect: [
         { type: 'useCharge', charge: 'scannerCharge' },
         { type: 'addScale', scale: 'symbiosis', amount: 1 },
@@ -504,7 +495,7 @@ export function getLoc3() {
       ],
       discount: false, joint: false, patternResonance: false
     },
-    { id: 'pray_mush', label: 'Замереть и прислушаться', cost: 2, req: {tierMin: 2}, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'pray_mush', label: 'Замереть', cost: 2, req: null, scaleType: 'symbiosis', ecosystem: false, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'symbiosis', amount: 2 },
         { type: 'collectData', actionId: 'pray_mush', amount: 1 },
@@ -513,7 +504,7 @@ export function getLoc3() {
       ],
       discount: false, joint: false, patternResonance: true
     },
-    { id: 'burn_mush', label: 'Поджечь', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true,
+    { id: 'burn_mush', label: 'Поджечь', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'aggression', amount: 2 },
         { type: 'changeEcosystem', key: 'mushrooms', value: 'burned' },
@@ -525,7 +516,7 @@ export function getLoc3() {
       ],
       discount: true, joint: false, patternDissonance: true
     },
-    { id: 'collect_food3', label: 'Собрать съедобные грибы', cost: 1, req: { linkIntact: 'mush_bird', resourceLoc: 'loc3' }, scaleType: 'expansion', ecosystem: false,
+    { id: 'collect_food3', label: 'Собрать съедобные грибы', cost: 1, req: { linkIntact: 'mush_bird', resourceLoc: 'loc3' }, scaleType: 'expansion', ecosystem: false, category: 'collect',
       effect: [
         { type: 'addFood', amount: 1 },
         { type: 'setResourceCollected', loc: 'loc3' },
@@ -539,7 +530,7 @@ export function getLoc3() {
   const hasSporesAlready = state.inventory.find(i => i.id === 'spore_sample');
   if (!hasSporesAlready) {
     actions.push({
-      id: 'collect_spores', label: 'Собрать образец спор', cost: 1, req: null, scaleType: 'expansion', ecosystem: false,
+      id: 'collect_spores', label: 'Собрать образец спор', cost: 1, req: null, scaleType: 'expansion', ecosystem: false, category: 'collect',
       effect: [
         { type: 'addItem', itemId: 'spore_sample', name: 'Образец спор', tags: ['образец', 'восстановление'], count: 1 },
         { type: 'addScale', scale: 'expansion', amount: 1 },
@@ -550,7 +541,7 @@ export function getLoc3() {
 
   // Совместное касание
   const joint = getRelForGroup() >= 3 ? [
-    { id: 'joint_touch', label: '🤝 Синхронное касание (совм.)', cost: 4, req: null, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'joint_touch', label: '🤝 Синхронное касание (совм.)', cost: 4, req: null, scaleType: 'symbiosis', ecosystem: false, category: 'special',
       effect: [
         { type: 'addScale', scale: 'symbiosis', amount: 3 },
         { type: 'addLinkHint', linkId: 'mush_bird', text: 'Гриб отзывается на касание двоих.' },
@@ -586,7 +577,7 @@ export function getLoc3() {
     }
     const burnedActions = [...base];
     if (hasSpores) burnedActions.push({
-      id: 'plant_spores', label: 'Посеять споры', cost: 2, req: null, scaleType: 'kindness', ecosystem: true,
+      id: 'plant_spores', label: 'Посеять споры', cost: 2, req: null, scaleType: 'kindness', ecosystem: true, category: 'interact',
       effect: [
         { type: 'consumeItem', itemId: 'spore_sample' },
         { type: 'setMushroomRegrow', cycle: state.cycle + 1 },
@@ -595,8 +586,7 @@ export function getLoc3() {
       ]
     });
     burnedActions.push({
-      id: 'mourn', label: 'Почтить', cost: 1, req: { trait: 'Эмпат' }, scaleType: 'kindness', ecosystem: false,
-      effect: [
+        id: 'mourn', label: 'Почтить память', cost: 1, req: { trait: 'Эмпат' }, scaleType: 'kindness', ecosystem: false, category: 'interact',      effect: [
         { type: 'addScale', scale: 'kindness', amount: 1 },
         { type: 'log', text: 'Лес помнит.' }
       ]
@@ -621,7 +611,7 @@ export function getLoc4() {
   const sense = 'Пахнет перьями. Птица охотится — пикирует в сторону ручья.';
 
   const intactActions = [
-    { id: 'watch_bird', label: 'Наблюдать', cost: 1, req: null, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'watch_bird', label: 'Наблюдать', cost: 1, req: null, scaleType: 'symbiosis', ecosystem: false, category: 'observe',
       effect: [
         { type: 'addScale', scale: 'symbiosis', amount: 1 },
         { type: 'collectData', actionId: 'watch_bird', amount: 1 },
@@ -630,7 +620,7 @@ export function getLoc4() {
       ],
       discount: false, joint: false, patternResonance: true
     },
-    { id: 'calm_bird', label: 'Подозвать и погладить', cost: 2, req: { trait: 'Эмпат' }, scaleType: 'symbiosis', ecosystem: false,
+    { id: 'calm_bird', label: 'Успокоить', cost: 2, req: { trait: 'Эмпат' }, scaleType: 'symbiosis', ecosystem: false, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'symbiosis', amount: 2 },
         { type: 'collectData', actionId: 'calm_bird', amount: 2 },
@@ -639,7 +629,7 @@ export function getLoc4() {
       ],
       discount: false, joint: false, patternResonance: false
     },
-    { id: 'drone_bird', label: 'Дрон: проследить', cost: 0, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false,
+    { id: 'drone_bird', label: 'Дрон: проследить', cost: 0, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false, category: 'observe',
       effect: [
         { type: 'useCharge', charge: 'droneCharge' },
         { type: 'collectData', actionId: 'drone_bird', amount: 2 },
@@ -648,7 +638,7 @@ export function getLoc4() {
       ],
       discount: false, joint: false, patternResonance: false
     },
-    { id: 'kill_bird', label: 'Убить', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true,
+    { id: 'kill_bird', label: 'Убить', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'aggression', amount: 2 },
         { type: 'breakLink', linkId: 'bird_bugs' },
@@ -663,7 +653,7 @@ export function getLoc4() {
   ];
 
   const joint = getRelForGroup() >= 3 ? [
-    { id: 'joint_drone', label: '🤝 Совместный полёт дрона (совм.)', cost: 1, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false,
+    { id: 'joint_drone', label: '🤝 Совместный полёт дрона (совм.)', cost: 1, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false, category: 'special',
       effect: [
         { type: 'useCharge', charge: 'droneCharge' },
         { type: 'collectData', actionId: 'drone_bird', amount: 2 },
@@ -689,7 +679,7 @@ export function getLoc4() {
       sense: 'Запах гнили. Жуки атакуют — вы уклоняетесь, но это отнимает силы.',
       objName: 'Ядовитые жуки',
       actions: [
-        { id: 'exterminate', label: 'Вытравить жуков', cost: 2, req: { item: 'medkit', consume: true, tierMin: 2 }, scaleType: 'aggression', ecosystem: true,
+        { id: 'exterminate', label: 'Вытравить жуков', cost: 2, req: { item: 'medkit', consume: true, tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
           effect: [
             { type: 'addScale', scale: 'aggression', amount: 2 },
             { type: 'setBirdReturn', cycle: state.cycle + 2 },
@@ -698,13 +688,13 @@ export function getLoc4() {
             { type: 'restoreBugsRiver' }
           ]
         },
-        { id: 'avoid_bugs', label: 'Обойти', cost: 1, req: null, scaleType: 'kindness', ecosystem: false,
+        { id: 'avoid_bugs', label: 'Обойти', cost: 1, req: null, scaleType: 'kindness', ecosystem: false, category: 'interact',
           effect: [
             { type: 'addScale', scale: 'kindness', amount: 1 },
             { type: 'log', text: 'Вы избежали укусов.' }
           ]
         },
-        { id: 'collect_food4', label: 'Собрать яйца из гнезда', cost: 1, req: { linkBroken: 'bird_bugs', resourceLoc: 'loc4' }, scaleType: 'expansion', ecosystem: false,
+        { id: 'collect_food4', label: 'Собрать яйца из гнезда', cost: 1, req: { linkBroken: 'bird_bugs', resourceLoc: 'loc4' }, scaleType: 'expansion', ecosystem: false, category: 'collect',
           effect: [
             { type: 'addFood', amount: 1 },
             { type: 'setResourceCollected', loc: 'loc4' },
