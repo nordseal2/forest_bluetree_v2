@@ -157,3 +157,4 @@
         .drop-pod-announce p{font-size:12px;color:#c9d1d9}
         .tooltip-error::after {  background: #da3633 !important;  border-color: #f0883e !important;  color: #fff !important;}
         .action-btn:disabled.tooltip-error::after { opacity: 1 !important;}
+        #jt-map canvas { display: block;  margin: 0 auto; }

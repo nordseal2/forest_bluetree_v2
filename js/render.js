@@ -83,11 +83,13 @@ export function renderJournal() {
   let h = '<h3>📓 Журнал</h3><div class="tabs">';
   h += `<button class="tab-btn active" onclick="switchJournalTab('entries')">Записи</button>`;
   h += `<button class="tab-btn" onclick="switchJournalTab('links')">Связи</button>`;
+  h += `<button class="tab-btn" onclick="switchJournalTab('map')">🌐 Карта</button>`;
   h += `<button class="tab-btn" onclick="switchJournalTab('relations')">Отношения</button>`;
   h += `<button class="tab-btn" onclick="switchJournalTab('resources')">Ресурсы</button>`;
   h += `<button class="tab-btn" onclick="switchJournalTab('task')">Задача</button>`;
   h += '</div>';
 
+  // Вкладка Записи
   h += `<div class="tab-content active" id="jt-entries">`;
   state.journalEntries.slice(-20).forEach(e => {
     h += `<div class="journal-entry ${e.type}">${e.text}</div>`;
@@ -95,8 +97,9 @@ export function renderJournal() {
   if (state.journalEntries.length === 0) h += '<div class="journal-entry">Пусто.</div>';
   h += '</div>';
 
+  // Вкладка Связи (текстовая)
   h += `<div class="tab-content" id="jt-links"><table class="links-mini">`;
-  const ln = { tree_mushrooms: 'Хвощ → Грибница', flowers_bees: 'Цветы → Пчёлы', mush_bird: 'Грибница → Птица', bird_bugs: 'Птица → Жуки' };
+  const ln = { tree_mushrooms: 'Хвощ → Грибница', flowers_bees: 'Цветы → Пчёлы', mush_bird: 'Грибница → Птица', bird_bugs: 'Птица → Жуки', bugs_river: 'Жуки → Ручей', river_tree: 'Ручей → Хвощ' };
   Object.entries(state.links).forEach(([k, v]) => {
     if (!v.discovered) return;
     const s = v.intact ? 'ЦЕЛА' : 'РАЗОРВАНА';
@@ -106,6 +109,10 @@ export function renderJournal() {
   if (!Object.values(state.links).some(l => l.discovered)) h += '<tr><td colspan="2">Связей пока нет.</td></tr>';
   h += '</table></div>';
 
+  // Новая вкладка Карта (canvas)
+  h += `<div class="tab-content" id="jt-map"><canvas id="linkMapCanvas" width="280" height="280" style="background:#0d1117; border-radius:8px;"></canvas></div>`;
+
+  // Отношения
   h += `<div class="tab-content" id="jt-relations">`;
   [['biolog', 'tech'], ['biolog', 'blogger'], ['tech', 'blogger']].forEach(([a, b]) => {
     const r = getRel(a, b);
@@ -114,8 +121,10 @@ export function renderJournal() {
   });
   h += '</div>';
 
+  // Ресурсы
   h += `<div class="tab-content" id="jt-resources"><div class="journal-entry">🍖 Пища: ${state.baseResources.food}</div><div class="journal-entry">📡 Данные: ${state.dataCount}/10</div></div>`;
 
+  // Задача
   h += `<div class="tab-content" id="jt-task"><div class="journal-entry">${state.currentGoal}</div>`;
   const pb = getProgressBark();
   h += `<div class="barks" style="margin-top:8px;">${pb}</div>`;
@@ -125,6 +134,13 @@ export function renderJournal() {
   h += '</div>';
 
   panel.innerHTML = h;
+  // Отрисовка карты при следующем кадре (после того, как canvas окажется в DOM)
+  setTimeout(() => {
+    const canvas = document.getElementById('linkMapCanvas');
+    if (canvas && document.getElementById('jt-map')?.classList.contains('active')) {
+      drawLinkMap(canvas);
+    }
+  }, 0);
 }
 
 export function switchJournalTab(t) {
@@ -135,6 +151,10 @@ export function switchJournalTab(t) {
   if (btn) btn.classList.add('active');
   const content = document.getElementById(`jt-${t}`);
   if (content) content.classList.add('active');
+    if (t === 'map') {
+    const canvas = document.getElementById('linkMapCanvas');
+    if (canvas) drawLinkMap(canvas);
+  }
 }
 
 export function renderNarrativeIntro() {
@@ -537,6 +557,72 @@ export function renderFinalScreen() {
   h += `<div class="epilogue">${epilogues[path]}</div>`;
   h += '<div class="actions" style="justify-content:center;margin-top:16px;"><button class="btn primary" onclick="resetGame()">Начать заново</button></div></div>';
   return h;
+}
+
+function drawLinkMap(canvas) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Координаты узлов
+  const nodes = {
+    'Хвощ': { x: 140, y: 40 },
+    'Гриб': { x: 220, y: 140 },
+    'Птица': { x: 140, y: 240 },
+    'Жуки': { x: 60, y: 140 },
+    'Ручей': { x: 220, y: 40 },
+    'Древо': { x: 140, y: 140 }
+  };
+
+  // Связи между узлами
+  const links = [
+    { from: 'Хвощ', to: 'Гриб', key: 'tree_mushrooms' },
+    { from: 'Гриб', to: 'Птица', key: 'mush_bird' },
+    { from: 'Птица', to: 'Жуки', key: 'bird_bugs' },
+    { from: 'Жуки', to: 'Ручей', key: 'bugs_river' },
+    { from: 'Ручей', to: 'Хвощ', key: 'river_tree' },
+    { from: 'Ручей', to: 'Древо', key: 'flowers_bees' } // это Цветы → Пчёлы, но визуально Ручей-Древо
+  ];
+
+  // Рисуем линии
+  links.forEach(link => {
+    const lk = state.links[link.key];
+    if (!lk) return;
+    const from = nodes[link.from];
+    const to = nodes[link.to];
+    if (!from || !to) return;
+
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    if (!lk.discovered) {
+      ctx.strokeStyle = '#484f58';
+      ctx.setLineDash([4, 4]);
+    } else {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = lk.intact ? '#3fb950' : '#da3633';
+    }
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Рисуем узлы (круги)
+  Object.entries(nodes).forEach(([name, pos]) => {
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+    ctx.fillStyle = '#21262d';
+    ctx.fill();
+    ctx.strokeStyle = '#58a6ff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#c9d1d9';
+    ctx.font = '10px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(name, pos.x, pos.y);
+  });
 }
 
 export function resetGame() {
