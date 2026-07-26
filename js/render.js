@@ -134,13 +134,13 @@ export function renderJournal() {
   h += '</div>';
 
   panel.innerHTML = h;
-  // Отрисовка карты при следующем кадре (после того, как canvas окажется в DOM)
-  setTimeout(() => {
+
+  // Если вкладка "Карта" активна, сразу рисуем карту
+  const mapTab = document.getElementById('jt-map');
+  if (mapTab && mapTab.classList.contains('active')) {
     const canvas = document.getElementById('linkMapCanvas');
-    if (canvas && document.getElementById('jt-map')?.classList.contains('active')) {
-      drawLinkMap(canvas);
-    }
-  }, 0);
+    if (canvas) drawLinkMap(canvas);
+  }
 }
 
 export function switchJournalTab(t) {
@@ -566,34 +566,33 @@ function drawLinkMap(canvas) {
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  // Координаты узлов
   const nodes = {
     'Хвощ': { x: 140, y: 40 },
     'Гриб': { x: 220, y: 140 },
     'Птица': { x: 140, y: 240 },
     'Жуки': { x: 60, y: 140 },
     'Ручей': { x: 220, y: 40 },
-    'Древо': { x: 140, y: 140 }
+    'Древо': { x: 140, y: 140 },
+    'Пчёлы': { x: 60, y: 40 }
   };
 
-  // Связи между узлами
   const links = [
     { from: 'Хвощ', to: 'Гриб', key: 'tree_mushrooms' },
     { from: 'Гриб', to: 'Птица', key: 'mush_bird' },
     { from: 'Птица', to: 'Жуки', key: 'bird_bugs' },
     { from: 'Жуки', to: 'Ручей', key: 'bugs_river' },
     { from: 'Ручей', to: 'Хвощ', key: 'river_tree' },
-    { from: 'Ручей', to: 'Древо', key: 'flowers_bees' } // это Цветы → Пчёлы, но визуально Ручей-Древо
+    { from: 'Ручей', to: 'Пчёлы', key: 'flowers_bees' },
+    { from: 'Пчёлы', to: 'Древо', key: 'bees_tree' }
   ];
 
-  // Рисуем линии
+  // линии...
   links.forEach(link => {
     const lk = state.links[link.key];
     if (!lk) return;
     const from = nodes[link.from];
     const to = nodes[link.to];
     if (!from || !to) return;
-
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x, to.y);
@@ -608,7 +607,7 @@ function drawLinkMap(canvas) {
     ctx.stroke();
   });
 
-  // Рисуем узлы (круги)
+  // узлы...
   Object.entries(nodes).forEach(([name, pos]) => {
     ctx.beginPath();
     ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
@@ -701,7 +700,8 @@ export function resetGame() {
     mush_bird: { discovered: false, intact: true, type: 'mixed', seenA: false, seenB: false, hint: '' },
     bird_bugs: { discovered: false, intact: true, type: 'behavior', seenA: false, seenB: false, hint: '' },
     bugs_river: { discovered: false, intact: true, type: 'behavior', seenA: false, seenB: false, hint: '' },
-    river_tree: { discovered: false, intact: true, type: 'structure', seenA: false, seenB: false, hint: '' }
+    river_tree: { discovered: false, intact: true, type: 'structure', seenA: false, seenB: false, hint: '' },
+    bees_tree: { discovered: false, intact: true, type: 'behavior', seenA: false, seenB: false, hint: '' }
   };
   state.journal = '';
   state.journalLinks = '';

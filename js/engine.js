@@ -26,6 +26,8 @@ import {
 
 // ---------- утро ----------
 export function processMorningState() {
+  state._dialog = null;
+  state._nightEvent = null;
   if (state.dropPodArrived && state.dropPodResources) {
     state.baseResources.food += state.dropPodResources.food;
     state.dropPodArrived = false;
@@ -93,6 +95,10 @@ export function executeAction(action) {
       case 'breakLink':
         state.links[eff.linkId].intact = false;
         state.links[eff.linkId].discovered = true;
+                if (eff.linkId === 'flowers_bees') {
+          state.links.bees_tree.intact = false;
+          state.links.bees_tree.discovered = true;
+        }
                 if (eff.linkId === 'bird_bugs') {
           state.riverState = 'muddy';
           state.links.river_tree.intact = false;   // <-- добавить
@@ -116,9 +122,10 @@ export function executeAction(action) {
       case 'setResourceCollected':
         state.resourceCollectedThisRoute[eff.loc] = true;
         break;
-            case 'setTrapped':
+      case 'setTrapped':
         state.trappedLocations[eff.loc] = true;
         state.trapJustSet[eff.loc] = true;
+        window.render();   // ← добавить эту строку
         break;
       case 'addItem':
         state.inventory.push({ id: eff.itemId, name: eff.name, tags: eff.tags || [], inGeneral: true, count: eff.count || 1 });
@@ -169,6 +176,10 @@ export function executeAction(action) {
         collectData('retrieve_camtrap', 4);
         addLog('Фотоловушка снята. Данные получены.');
         window.render();
+        break;
+      case 'restoreOd':
+        const p = getActiveChar();
+        if (p) p.od = Math.min(p.maxOd, p.od + eff.amount);
         break;
     }
   });

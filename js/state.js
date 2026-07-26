@@ -49,7 +49,8 @@ export const state = {
     mush_bird:      { discovered: false, intact: true, type: 'mixed', seenA: false, seenB: false, hint: '' },
     bird_bugs:      { discovered: false, intact: true, type: 'behavior', seenA: false, seenB: false, hint: '' },
     bugs_river:  { discovered: false, intact: true, type: 'behavior', seenA: false, seenB: false, hint: '' },
-    river_tree: { discovered: false, intact: true, type: 'structure', seenA: false, seenB: false, hint: '' }
+    river_tree: { discovered: false, intact: true, type: 'structure', seenA: false, seenB: false, hint: '' },
+    bees_tree: { discovered: false, intact: true, type: 'behavior', seenA: false, seenB: false, hint: '' }
   },
   journalEntries: [], log: [],
   _droneBeesUsed: false, _droneBirdUsed: false,
@@ -194,7 +195,7 @@ export function checkActionAvailable(action) {
   if (action.joint && !canDoJointAction()) return { ok: false, reason: 'Напарник без ОД' };
   if (action.joint && getRelForGroup() < JOINT_REL_THRESHOLD) return { ok: false, reason: 'Нужны отношения ≥ +' + JOINT_REL_THRESHOLD };
 
-  // Проверка на однократное выполнение
+  // Проверка на однократное выполнение (для всех действий)
   const nonRepeat = [
     'touch_tree', 'watch_bird', 'watch_bees', 'pray_mush', 'calm_bird',
     'study_mush', 'observe_tree', 'observe_tree2',

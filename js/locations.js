@@ -386,6 +386,7 @@ export function getLoc2() {
     if (state._flowersRegrow > 0 && state.cycle >= state._flowersRegrow) {
       state.ecosystem.flowers = 'intact';
       state.links.flowers_bees.intact = true;
+      state.links.bees_tree.intact = true;
       state.riverState = 'clean';
       state._flowersRegrow = 0;
       return getLoc2();
@@ -716,7 +717,7 @@ export function getLoc4() {
 export function getFinalEncounter() {
   const name = 'Древо';
   const tier = getCycleTier();
-  const canPass = (allLinksDiscovered() && allLinksIntact()) || ecosystemDestroyed() || (state.patternType === 'resonance' && state.patternProgress >= 4) || (state.patternType === 'dissonance' && state.patternProgress >= 4);
+  const canPass = (allLinksDiscovered() && allLinksIntact()) || ecosystemDestroyed() || (state.patternType === 'resonance' && state.patternProgress >= 4) || (state.patternType === 'dissonance' && state.patternProgress >= 4) ;
   const sense = 'Воздух густой. Пульс под ногами — тот же ритм, что у Хвоща и грибницы.';
   const joint = getRelForGroup() >= 4 ? [makeAction('joint_enter', '🤝 Войти вместе (совм.)', 0, () => canPass, 'symbiosis', false, 'Вы берётесь за руки.', () => { state.treePassed = true; addLog('✅ Древо пройдено вместе!'); state.phase = 'final'; window.render(); return 'Лес запомнил вашу связь.' }, { joint: true })] : [];
   const linkedText = getLinkedObjectText('final');
