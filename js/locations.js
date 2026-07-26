@@ -34,6 +34,7 @@ export function markLinkSeen(locId) {
       state.links.tree_mushrooms.seenA = true;
       addJournalEntry('Вы увидели Хвощ. Кора пульсирует — в этом есть ритм.', 'new');
     if (!state.links.river_tree.seenA) { state.links.river_tree.seenA = true; };
+    state._entitySeen.tree = true;
     }
   }
   if (locId === 'loc2') {
@@ -47,6 +48,8 @@ export function markLinkSeen(locId) {
       addJournalEntry('Вы увидели Ручей. Вода кристально чистая.', 'new');
     if (!state.links.bugs_river.seenB) { state.links.bugs_river.seenB = true; };
     if (!state.links.river_tree.seenB) { state.links.river_tree.seenB = true; };
+    state._entitySeen.river = true;
+    state._entitySeen.bees = true;
     }
   }
   if (locId === 'loc3') {
@@ -54,6 +57,7 @@ export function markLinkSeen(locId) {
     if (!state.links.mush_bird.seenA) {
       state.links.mush_bird.seenA = true;
       addJournalEntry('Вы увидели Гриб-фигуру. Она возвышается над поляной.', 'new');
+      state._entitySeen.mushrooms = true;
     }
   }
   if (locId === 'loc4') {
@@ -65,6 +69,7 @@ export function markLinkSeen(locId) {
     if (!state._bugsSeen) {
       state._bugsSeen = true;
       addJournalEntry('Вы заметили ядовитых жуков. Они копошатся у гнезда.', 'new');
+      state._entitySeen.bird = true;
     }
     }
   }
@@ -73,6 +78,7 @@ export function markLinkSeen(locId) {
     if (!state._treeSeen) {
       state._treeSeen = true;
       addJournalEntry('Вы увидели Древо. Оно преграждает путь.', 'new');
+      state._entitySeen.treeOfLife = true;
     }
   }
   tryDiscoverLinks();
@@ -646,7 +652,7 @@ export function getLoc4() {
         { type: 'breakLink', linkId: 'mush_bird' },
         { type: 'scheduleEcosystemChange', key: 'bird', value: 'killed' },
         { type: 'addJournal', text: 'Птица убита. Жуки расплодятся.', type: 'info' },
-        { type: 'addJournal', text: 'Птица — не просто хищник. Она — регулятор. Без неё жуки заполонят ручей. Вы это увидели.', type: 'discovery' },
+        { type: 'addJournal', text: 'Птица — не просто хищник. Она — регулятор. Без неё жуки заполонят ручей.', type: 'discovery' },
         { type: 'log', text: 'Птица мертва.' }
       ],
       discount: true, joint: false, patternDissonance: true
@@ -672,7 +678,8 @@ export function getLoc4() {
       state.ecosystem.bird = 'intact';
       state.links.bird_bugs.intact = true;
       state.birdReturn = 0;
-      addJournalEntry('Новая птица прилетела. Она строит гнездо.', 'info');
+   addJournalEntry('Новая птица прилетела. Она строит гнездо.', 'info');
+          state._entitySeen.bugs = true;
       return getLoc4();
     }
     return {

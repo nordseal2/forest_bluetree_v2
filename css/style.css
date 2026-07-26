@@ -5,7 +5,7 @@
         .cycle-indicator{font-size:13px;color:#8b949e}
         .main-layout{display:flex;gap:16px;max-width:1200px;margin:0 auto;padding:20px}
         .content-area{flex:1;min-width:0}
-        .journal-panel{width:300px;flex-shrink:0;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+        .journal-panel{width:400px;flex-shrink:0;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
         .journal-panel h3{color:#58a6ff;margin-bottom:8px;font-size:14px}
         .journal-panel .tabs{display:flex;gap:2px;margin-bottom:8px;flex-wrap:wrap}
         .journal-panel .tab-btn{background:#21262d;border:1px solid #30363d;color:#8b949e;padding:3px 6px;border-radius:6px 6px 0 0;cursor:pointer;font-size:9px}

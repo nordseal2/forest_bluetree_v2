@@ -66,7 +66,16 @@ export const state = {
   resourceCollectedThisRoute: { loc1: false, loc2: false, loc3: false, loc4: false },
   _pendingEcosystemChanges: {},
   _dialog: null,
-  _nightEvent: null
+  _nightEvent: null,
+    _entitySeen: {
+    tree: false,       // Хвощ
+    mushrooms: false,  // Гриб
+    bird: false,       // Птица
+    bugs: false,       // Жуки
+    river: false,      // Ручей
+    bees: false,       // Пчёлы
+    treeOfLife: false  // Древо
+  },
 };
 
 // ---------- Вспомогательные функции ----------
