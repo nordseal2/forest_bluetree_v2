@@ -28,11 +28,8 @@ import {
 export function processMorningState() {
   state._dialog = null;
   state._nightEvent = null;
-  if (state.dropPodArrived && state.dropPodResources) {
-    state.baseResources.food += state.dropPodResources.food;
-    state.dropPodArrived = false;
-    state.dropPodResources = null;
-  }
+
+  // Сброс голода, если еда есть
   state.persons.forEach(p => {
     if (p.status && p.status.includes('Голод') && state.baseResources.food > 0) {
       p.status = null;
@@ -41,6 +38,8 @@ export function processMorningState() {
       addJournalEntry(`${p.name} больше не голодает.`, 'info');
     }
   });
+
+  // Применяем постоянные модификаторы шкал (Давление Леса, Благословение)
   if (!state._aggressionOdTriggered && state.scales.aggression >= AGGRESSION_OD_PENALTY) {
     state._aggressionOdTriggered = true;
     state.persons.forEach(p => {
@@ -57,13 +56,23 @@ export function processMorningState() {
       p.od = p.maxOd;
     });
   }
+
+  // Бонус отдыха для оставшегося в лагере (если он не голодает – полный бонус, иначе +1)
   if (state._restedPerson) {
     const p = getPerson(state._restedPerson);
     if (p) {
-      p.maxOd = Math.min(7, p.maxOd + 2);
-      p.od = Math.min(p.maxOd, p.od + 2);
+      const bonus = p.status && p.status.includes('Голод') ? 1 : 2;
+      p.maxOd = Math.min(7, p.maxOd + bonus);
+      p.od = Math.min(p.maxOd, p.od + bonus);
+      addLog(`${p.name} отдохнул на базе (+${bonus} ОД).`);
     }
     state._restedPerson = null;
+  }
+
+  if (state.dropPodArrived && state.dropPodResources) {
+    state.baseResources.food += state.dropPodResources.food;
+    state.dropPodArrived = false;
+    state.dropPodResources = null;
   }
 }
 
@@ -443,10 +452,11 @@ export function processEveningData() {
 }
 
 export function processEveningFood() {
-  // Сброс голода у всех, кого накормили
+  // Сброс голода у всех, кого накормили (происходит в начале вечера перед едой)
   state.persons.forEach(p => {
     if (p.status && p.status.includes('Голод')) {
       p.status = null;
+      // Восстановление базового maxOd (без учёта других статусов, они пересчитаются ночью)
       p.maxOd = Math.min(7, p.baseOd);
       p.od = Math.min(p.od, p.maxOd);
     }
@@ -469,19 +479,7 @@ export function processEveningFood() {
     }
   }
 
-  // Отдых на базе
-  if (state._restedPerson) {
-    const p = getPerson(state._restedPerson);
-    if (p) {
-      const bonus = p.status && p.status.includes('Голод') ? 1 : 2;
-      p.maxOd = Math.min(7, p.maxOd + bonus);
-      p.od = Math.min(p.maxOd, p.od + bonus);
-      addLog(`${p.name} отдохнул на базе (+${bonus} ОД).`);
-    }
-    state._restedPerson = null;
-  }
-
-  // Сохраняем количество еды для рендера
+  // Сохраняем информацию для рендера вечерней плашки
   state._lastEveningFood = { before: foodBefore, eaten, hungry: hungryPeople };
 }
 
