@@ -6,7 +6,12 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="debugPanel" class="debug-panel" style="display:none;">
+  <h4>🛠️ Отладка</h4>
+  <div id="debugLog"></div>
+</div>
   <div class="header">
+    <button class="btn" onclick="toggleDebug()" title="Отладка (Ctrl+Shift+D)">🛠️</button>
     <h1>🌲 Лес — BlueTree (v19)</h1>
     <span class="cycle-indicator" id="cycleInfo">Цикл 1</span>
     <button class="btn" onclick="window.resetGame()">Новая игра</button>
@@ -17,5 +22,22 @@
   </div>
 
   <script type="module" src="js/main.js"></script>
+<script>
+function toggleDebug() {
+  const panel = document.getElementById('debugPanel');
+  if (panel.style.display === 'none') {
+    panel.style.display = 'block';
+    if (window.updateDebugPanel) window.updateDebugPanel();
+  } else {
+    panel.style.display = 'none';
+  }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+    e.preventDefault();
+    toggleDebug();
+  }
+});
+</script>
 </body>
 </html>

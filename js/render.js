@@ -66,6 +66,7 @@ export function render() {
   }
   setupDragDrop();
   renderJournal();
+  updateDebugPanel();
 }
 
 export function renderLogSection() {
@@ -82,33 +83,35 @@ export function renderJournal() {
   if (!panel) return;
   let h = '<h3>📓 Журнал</h3><div class="tabs">';
   h += `<button class="tab-btn active" onclick="switchJournalTab('entries')">Записи</button>`;
-  h += `<button class="tab-btn" onclick="switchJournalTab('relations')">Отношения</button>`;
-  h += `<button class="tab-btn" onclick="switchJournalTab('resources')">Ресурсы</button>`;
+  h += `<button class="tab-btn" onclick="switchJournalTab('state')">📊 Состояние</button>`;
   h += `<button class="tab-btn" onclick="switchJournalTab('task')">Задача</button>`;
   h += '</div>';
 
-  // Вкладка Записи – теперь с картой
+  // Вкладка Записи — с картой
   h += `<div class="tab-content active" id="jt-entries">`;
-  h += `<canvas id="linkMapCanvas" width="360" height="300" style="display:block; margin:0 auto 8px; background:#0d1117; border-radius:8px;"></canvas>`;
+  h += `<canvas id="linkMapCanvas" width="280" height="280" style="display:block; margin:0 auto 8px; background:#0d1117; border-radius:8px;"></canvas>`;
   state.journalEntries.slice(-10).forEach(e => {
     h += `<div class="journal-entry ${e.type}">${e.text}</div>`;
   });
   if (state.journalEntries.length === 0) h += '<div class="journal-entry">Пусто.</div>';
   h += '</div>';
 
+  // Вкладка Состояние (Отношения + Ресурсы)
+  h += `<div class="tab-content" id="jt-state">`;
   // Отношения
-  h += `<div class="tab-content" id="jt-relations">`;
+  h += `<div style="margin-bottom:8px;"><b>Отношения</b></div>`;
   [['biolog', 'tech'], ['biolog', 'blogger'], ['tech', 'blogger']].forEach(([a, b]) => {
     const r = getRel(a, b);
     const pct = ((r + 5) / 10) * 100;
     h += `<div class="rel-mini">${getPerson(a).name} — ${getPerson(b).name} <div class="rel-bar-inline"><div class="rel-fill-inline ${r >= 0 ? 'rel-positive' : 'rel-negative'}" style="width:${pct}%"></div></div> ${r > 0 ? '+' : ''}${r}</div>`;
   });
+  // Ресурсы
+  h += `<div style="margin-top:12px; margin-bottom:8px;"><b>Ресурсы</b></div>`;
+  h += `<div class="journal-entry">🍖 Пища: ${state.baseResources.food}</div>`;
+  h += `<div class="journal-entry">📡 Данные: ${state.dataCount}/10</div>`;
   h += '</div>';
 
-  // Ресурсы
-  h += `<div class="tab-content" id="jt-resources"><div class="journal-entry">🍖 Пища: ${state.baseResources.food}</div><div class="journal-entry">📡 Данные: ${state.dataCount}/10</div></div>`;
-
-  // Задача
+  // Вкладка Задача
   h += `<div class="tab-content" id="jt-task"><div class="journal-entry">${state.currentGoal}</div>`;
   const pb = getProgressBark();
   h += `<div class="barks" style="margin-top:8px;">${pb}</div>`;
@@ -130,7 +133,7 @@ export function renderJournal() {
 export function switchJournalTab(t) {
   document.querySelectorAll('#journalPanel .tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('#journalPanel .tab-content').forEach(c => c.classList.remove('active'));
-  const idx = { entries: 1, relations: 2, resources: 3, task: 4 }[t] || 1;
+  const idx = { entries: 1, state: 2, task: 3 }[t] || 1;
   const btn = document.querySelector(`#journalPanel .tab-btn:nth-child(${idx})`);
   if (btn) btn.classList.add('active');
   const content = document.getElementById(`jt-${t}`);
@@ -602,6 +605,50 @@ function drawLinkMap(canvas) {
     ctx.textBaseline = 'middle';
     ctx.fillText(name, pos.x, pos.y);
   });
+}
+
+export function updateDebugPanel() {
+  const panel = document.getElementById('debugPanel');
+  if (!panel || panel.style.display === 'none') return;
+  const log = document.getElementById('debugLog');
+  let html = '';
+  
+  // Последние действия
+  html += '<div class="debug-entry"><b>Последние действия:</b></div>';
+  const recentActions = state.actionsThisRoute.slice(-5);
+  if (recentActions.length === 0) {
+    html += '<div class="debug-entry">Нет действий</div>';
+  } else {
+    recentActions.forEach(a => {
+      html += `<div class="debug-entry">${a.id} (шкала: ${a.scaleType || '—'})</div>`;
+    });
+  }
+  
+  // Шкалы
+  html += '<div class="debug-entry" style="margin-top:8px;"><b>Шкалы:</b></div>';
+  const scales = state.scales;
+  for (const [key, value] of Object.entries(scales)) {
+    const name = scaleName(key);
+    html += `<div class="debug-entry">${name}: ${value}/10</div>`;
+  }
+  
+  // Связи
+  html += '<div class="debug-entry" style="margin-top:8px;"><b>Связи:</b></div>';
+  for (const [key, link] of Object.entries(state.links)) {
+    if (!link.discovered) continue;
+    const name = getLinkName(key);
+    const status = link.intact ? 'ЦЕЛА' : 'РАЗОРВАНА';
+    const cls = link.intact ? 'debug-link-intact' : 'debug-link-broken';
+    html += `<div class="debug-entry">${name}: <span class="${cls}">${status}</span></div>`;
+  }
+  
+  // Статусы персонажей
+  html += '<div class="debug-entry" style="margin-top:8px;"><b>Персонажи:</b></div>';
+  state.persons.forEach(p => {
+    html += `<div class="debug-entry">${p.name}: ОД ${p.od}/${p.maxOd} ${p.status ? '['+p.status+']' : ''}</div>`;
+  });
+  
+  log.innerHTML = html;
 }
 
 export function resetGame() {

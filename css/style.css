@@ -158,3 +158,31 @@
         .tooltip-error::after {  background: #da3633 !important;  border-color: #f0883e !important;  color: #fff !important;}
         .action-btn:disabled.tooltip-error::after { opacity: 1 !important;}
         #jt-map canvas { display: block;  margin: 0 auto; }
+        .debug-panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 280px;
+  height: 100%;
+  background: #0d1117;
+  border-right: 2px solid #30363d;
+  padding: 12px;
+  overflow-y: auto;
+  z-index: 1000;
+  font-size: 11px;
+  color: #c9d1d9;
+}
+.debug-panel h4 {
+  color: #f0883e;
+  margin-bottom: 8px;
+}
+.debug-entry {
+  margin: 2px 0;
+  padding: 2px 4px;
+  background: #161b22;
+  border-radius: 4px;
+}
+.debug-scale-up { color: #3fb950; }
+.debug-scale-down { color: #da3633; }
+.debug-link-intact { color: #3fb950; }
+.debug-link-broken { color: #da3633; }
