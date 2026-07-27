@@ -134,7 +134,7 @@ export function triggerReaction(scaleType) {
   const trait = getTraitForReaction(otherPid, rType);
   if (rType === 'positive') setRel(state.activeChar, otherPid, getRel(state.activeChar, otherPid) + 1);
   else if (rType === 'negative') setRel(state.activeChar, otherPid, getRel(state.activeChar, otherPid) - 1);
-  state.reactionData = { reactor: getPerson(otherPid).name, bark, trait, type: rType };
+  state.reactionData = { reactor: getPerson(otherPid).name, bark, trait: '', type: rType };
 }
 
 // ---------- энкаунтеры (только рендер) ----------

@@ -746,7 +746,7 @@ export function resetGame() {
     p.baseOd = 5; p.maxOd = 5; p.od = 5;
     p.slots = [p.personalItem, null];
     p.status = null;
-    p.traits = p.id === 'biolog' ? ['Эмпат', 'Наблюдательность'] : p.id === 'tech' ? ['Прагматик', 'Скептик'] : ['Связь с Лесом', 'Медийность'];
+          p.traits = p.id === 'biolog' ? ['Цветок'] : p.id === 'tech' ? ['Камень'] : [];
   });
     state._entitySeen = {
     tree: false, mushrooms: false, bird: false,

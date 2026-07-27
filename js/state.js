@@ -27,11 +27,11 @@ export const state = {
   patternType: null, patternProgress: 0, patternActions: [],
   persons: [
     { id: 'biolog', name: 'Биолог', role: 'Исследователь', baseOd: 5, maxOd: 5, od: 5,
-      traits: ['Эмпат','Наблюдательность'], personalItem: 'scanner', slots: ['scanner', null], status: null },
-    { id: 'tech', name: 'Техник', role: 'Инженер', baseOd: 5, maxOd: 5, od: 5,
-      traits: ['Прагматик','Скептик'], personalItem: 'multitool', slots: ['multitool', null], status: null },
+      traits: ['Цветок'], personalItem: 'scanner', slots: ['scanner', null], status: null },
+    { id: 'tech', name: 'Техник', role: 'Специалист', baseOd: 5, maxOd: 5, od: 5,
+      traits: ['Камень'], personalItem: 'multitool', slots: ['multitool', null], status: null },
     { id: 'blogger', name: 'Блогерка', role: 'Коммуникатор', baseOd: 5, maxOd: 5, od: 5,
-      traits: ['Связь с Лесом','Медийность'], personalItem: 'drone', slots: ['drone', null], status: null }
+      traits: [], personalItem: 'drone', slots: ['drone', null], status: null }
   ],
   inventory: [
     { id: 'medkit', name: 'Аптечка', tags: ['медикамент'], inGeneral: true, count: 2 },

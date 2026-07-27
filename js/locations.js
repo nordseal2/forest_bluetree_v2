@@ -593,7 +593,7 @@ export function getLoc3() {
       ]
     });
     burnedActions.push({
-        id: 'mourn', label: 'Почтить память', cost: 1, req: { trait: 'Эмпат' }, scaleType: 'kindness', ecosystem: false, category: 'interact',      effect: [
+        id: 'mourn', label: 'Почтить память', cost: 1, req: { trait: 'Цветок' }, scaleType: 'kindness', ecosystem: false, category: 'interact',      effect: [
         { type: 'addScale', scale: 'kindness', amount: 1 },
         { type: 'log', text: 'Лес помнит.' }
       ]
@@ -627,15 +627,6 @@ export function getLoc4() {
       ],
       discount: false, joint: false, patternResonance: true
     },
-    { id: 'calm_bird', label: 'Успокоить', cost: 2, req: { trait: 'Эмпат' }, scaleType: 'symbiosis', ecosystem: false, category: 'interact',
-      effect: [
-        { type: 'addScale', scale: 'symbiosis', amount: 2 },
-        { type: 'collectData', actionId: 'calm_bird', amount: 2 },
-        { type: 'addLinkHint', linkId: 'mush_bird', text: 'Птица доверчиво касается вашей ладони клювом.' },
-        { type: 'log', text: 'Птица касается ладони.' }
-      ],
-      discount: false, joint: false, patternResonance: false
-    },
     { id: 'drone_bird', label: 'Дрон: проследить', cost: 0, req: { item: 'drone', charge: 'droneCharge', tierMin: 2 }, scaleType: 'expansion', ecosystem: false, category: 'observe',
       effect: [
         { type: 'useCharge', charge: 'droneCharge' },
@@ -645,7 +636,7 @@ export function getLoc4() {
       ],
       discount: false, joint: false, patternResonance: false
     },
-    { id: 'kill_bird', label: 'Убить', cost: 2, req: { item: 'multitool', tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
+    { id: 'kill_bird', label: 'Убить', cost: 2, req: { trait: 'Камень', tierMin: 2 }, scaleType: 'aggression', ecosystem: true, category: 'interact',
       effect: [
         { type: 'addScale', scale: 'aggression', amount: 2 },
         { type: 'breakLink', linkId: 'bird_bugs' },
